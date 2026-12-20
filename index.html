@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HISAB — Personal Finance Manager</title>
+<style>
+:root{--bg:#f5f6fa;--card:#fff;--ink:#172033;--muted:#7b8497;--line:#e8eaf0;--accent:#c52b45;--soft:#fff0f2;--green:#16865d;--red:#d43c52;--shadow:0 8px 30px #18213a0b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select{font:inherit}button{cursor:pointer;border:0}
+.app{max-width:1180px;margin:auto;padding:28px 22px 60px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:14px;background:var(--accent);color:white;display:grid;place-items:center;font-weight:800;font-size:21px}.brand h1{font-size:21px;letter-spacing:-.7px;margin:0}.brand p{margin:1px 0 0;color:var(--muted);font-size:12px}
+.header-actions{display:flex;gap:9px;align-items:center}.btn{padding:10px 15px;border-radius:10px;background:var(--accent);color:white;font-weight:650}.btn.secondary{background:white;color:var(--ink);border:1px solid var(--line)}
+.welcome{margin:0 0 20px}.welcome h2{font-size:26px;letter-spacing:-1px;margin:0 0 4px}.welcome p{color:var(--muted);margin:0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:19px;box-shadow:var(--shadow)}
+.stat-label{font-size:13px;color:var(--muted);display:flex;align-items:center;justify-content:space-between}.stat-icon{width:32px;height:32px;border-radius:10px;background:var(--soft);color:var(--accent);display:grid;place-items:center;font-weight:800}.stat-value{font-size:25px;font-weight:750;letter-spacing:-.8px;margin-top:12px}.stat-note{font-size:12px;color:var(--muted);margin-top:2px}.positive{color:var(--green)}.negative{color:var(--red)}
+.layout{display:grid;grid-template-columns: minmax(0,1.6fr) minmax(280px,.8fr);gap:16px;align-items:start}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px}.section-head h3{margin:0;font-size:17px}.section-head small{color:var(--muted)}
+form{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}label{font-size:12px;color:var(--muted);font-weight:650}input,select{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:#fff;color:var(--ink);outline:none}input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #c52b4512}.form-actions{grid-column:1/-1;display:flex;justify-content:flex-end}
+.transactions{margin-top:16px}.filters{display:flex;gap:8px;align-items:center}.filters select{width:auto;padding:8px 10px;font-size:12px}
+table{width:100%;border-collapse:collapse}th{text-align:left;color:var(--muted);font-size:11px;font-weight:650;padding:10px 8px;border-bottom:1px solid var(--line)}td{padding:13px 8px;border-bottom:1px solid var(--line);font-size:13px}tr:last-child td{border-bottom:0}.desc{font-weight:650}.sub{font-size:11px;color:var(--muted)}.amount{font-weight:700;white-space:nowrap}.amount.income{color:var(--green)}.amount.expense{color:var(--red)}.delete{background:#fff0f2;color:var(--red);border-radius:7px;padding:5px 8px}
+.empty{text-align:center;color:var(--muted);padding:30px 10px;font-size:13px}
+.budget-row{display:flex;justify-content:space-between;font-size:13px;margin:13px 0 7px}.bar{height:8px;background:#f0f1f5;border-radius:99px;overflow:hidden}.bar span{display:block;height:100%;background:var(--accent);border-radius:99px}.budget-card{margin-top:16px}.budget-input{display:flex;gap:8px;margin-top:12px}.budget-input input{min-width:0}.budget-input button{padding:0 12px}
+.quick-list{display:grid;gap:11px}.quick{display:flex;justify-content:space-between;align-items:center;font-size:13px}.quick span:last-child{font-weight:700}
+footer{text-align:center;color:var(--muted);font-size:11px;margin-top:28px}
+@media(max-width:850px){.stats{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}}
+@media(max-width:540px){.app{padding:18px 13px 40px}header{align-items:flex-start}.header-actions{flex-direction:column;align-items:stretch}.welcome h2{font-size:22px}.stats{gap:9px}.card{padding:15px}.stat-value{font-size:21px}form{grid-template-columns:1fr}.field.full{grid-column:auto}.form-actions{grid-column:auto}.transactions .card{overflow-x:auto}.filters{flex-wrap:wrap}table{min-width:490px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="brand"><div class="logo">H</div><div><h1>HISAB</h1><p>PERSONAL FINANCE MANAGER</p></div></div>
+  <div class="header-actions"><button class="btn secondary" id="exportBtn">Export CSV</button><button class="btn" id="addTop">+ Add transaction</button></div>
+</header>
+<section class="welcome"><h2>Financial overview</h2><p>Track your money. Understand your spending. Make better decisions.</p></section>
+<section class="stats">
+  <div class="card"><div class="stat-label">Total balance <span class="stat-icon">৳</span></div><div class="stat-value" id="balance">৳0</div><div class="stat-note">Income minus expenses</div></div>
+  <div class="card"><div class="stat-label">Total income <span class="stat-icon">↗</span></div><div class="stat-value positive" id="income">৳0</div><div class="stat-note">All recorded income</div></div>
+  <div class="card"><div class="stat-label">Total expenses <span class="stat-icon">↘</span></div><div class="stat-value negative" id="expense">৳0</div><div class="stat-note">All recorded expenses</div></div>
+  <div class="card"><div class="stat-label">This month <span class="stat-icon">▦</span></div><div class="stat-value" id="monthSpend">৳0</div><div class="stat-note">Expenses this month</div></div>
+</section>
+<div class="layout">
+ <main>
+  <section class="card" id="entryCard">
+   <div class="section-head"><h3>Add a transaction</h3><small>Record income or expense</small></div>
+   <form id="transactionForm">
+    <div class="field"><label for="type">TRANSACTION TYPE</label><select id="type"><option value="expense">Expense</option><option value="income">Income</option></select></div>
+    <div class="field"><label for="amount">AMOUNT (৳)</label><input id="amount" type="number" min="1" step="0.01" placeholder="e.g. 500" required></div>
+    <div class="field"><label for="category">CATEGORY</label><select id="category"><option>Food</option><option>Transport</option><option>Education</option><option>Shopping</option><option>Bills</option><option>Health</option><option>Salary</option><option>Business</option><option>Other</option></select></div>
+    <div class="field"><label for="date">DATE</label><input id="date" type="date" required></div>
+    <div class="field full"><label for="description">DESCRIPTION</label><input id="description" maxlength="70" placeholder="What was this transaction for?"></div>
+    <div class="form-actions"><button class="btn" type="submit">Save transaction</button></div>
+   </form>
+  </section>
+  <section class="card transactions">
+   <div class="section-head"><h3>Recent transactions</h3><div class="filters"><select id="filterType"><option value="all">All types</option><option value="income">Income</option><option value="expense">Expense</option></select><select id="filterMonth"><option value="all">All dates</option></select></div></div>
+   <table><thead><tr><th>DETAILS</th><th>DATE</th><th>AMOUNT</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+   <div class="empty" id="empty">No transactions yet. Add your first entry above.</div>
+  </section>
+ </main>
+ <aside>
+  <section class="card"><div class="section-head"><h3>Spending by category</h3><small>This month</small></div><div id="categoryBreakdown" class="quick-list"><div class="empty">No expenses recorded this month.</div></div></section>
+  <section class="card budget-card"><div class="section-head"><h3>Monthly budget</h3><small>Expense limit</small></div><div class="budget-row"><span>Used this month</span><strong id="budgetUsed">৳0 / ৳0</strong></div><div class="bar"><span id="budgetBar" style="width:0%"></span></div><div class="budget-input"><input id="budgetInput" type="number" min="0" placeholder="Set budget (৳)"><button class="btn" id="saveBudget">Save</button></div><p class="sub" id="budgetMessage">Set a monthly spending limit to monitor your expenses.</p></section>
+ </aside>
+</div>
+<footer>HISAB · Your financial data is stored in this browser on this device.</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const KEY='hisab_transactions_v1', BKEY='hisab_budget_v1';
+let transactions=[];
+try{transactions=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(transactions))transactions=[];}catch(e){transactions=[];}
+let budget=Number(localStorage.getItem(BKEY)||0);
+const today=new Date();$('date').value=today.toISOString().slice(0,10);
+const money=n=>'৳'+Number(n||0).toLocaleString('en-BD',{maximumFractionDigits:2});
+const monthKey=d=>String(d).slice(0,7);
+function save(){localStorage.setItem(KEY,JSON.stringify(transactions));localStorage.setItem(BKEY,String(budget));}
+function totals(list){return list.reduce((a,t)=>{a[t.type]+=Number(t.amount);return a;},{income:0,expense:0});}
+function render(){
+ const sums=totals(transactions), month=monthKey(today.toISOString()), monthExpenses=transactions.filter(t=>t.type==='expense'&&monthKey(t.date)===month);
+ const spent=totals(monthExpenses).expense;
+ $('balance').textContent=money(sums.income-sums.expense);$('income').textContent=money(sums.income);$('expense').textContent=money(sums.expense);$('monthSpend').textContent=money(spent);
+ $('budgetUsed').textContent=money(spent)+' / '+money(budget);
+ const pct=budget>0?Math.min(100,spent/budget*100):0;$('budgetBar').style.width=pct+'%';
+ $('budgetMessage').textContent=budget<=0?'Set a monthly spending limit to monitor your expenses.':spent>budget?'You have exceeded your monthly budget.':`${Math.max(0,100-pct).toFixed(0)}% of your budget remains.`;
+ $('budgetInput').value=budget||'';
+ const categories={};monthExpenses.forEach(t=>categories[t.category]=(categories[t.category]||0)+Number(t.amount));
+ const catEntries=Object.entries(categories).sort((a,b)=>b[1]-a[1]);
+ $('categoryBreakdown').innerHTML=catEntries.length?catEntries.map(([name,val])=>`<div><div class="quick"><span>${escapeHtml(name)}</span><span>${money(val)}</span></div><div class="bar" style="margin-top:6px"><span style="width:${spent?val/spent*100:0}%"></span></div></div>`).join(''):'<div class="empty">No expenses recorded this month.</div>';
+ const months=[...new Set(transactions.map(t=>monthKey(t.date)))].sort().reverse();const current=$('filterMonth').value;
+ $('filterMonth').innerHTML='<option value="all">All dates</option>'+months.map(m=>`<option value="${m}">${m}</option>`).join('');
+ $('filterMonth').value=months.includes(current)?current:'all';
+ const type=$('filterType').value, selectedMonth=$('filterMonth').value;
+ const list=[...transactions].filter(t=>(type==='all'||t.type===type)&&(selectedMonth==='all'||monthKey(t.date)===selectedMonth)).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+ $('rows').innerHTML=list.map(t=>`<tr><td><div class="desc">${escapeHtml(t.description||t.category)}</div><div class="sub">${escapeHtml(t.category)} · ${t.type}</div></td><td>${t.date}</td><td class="amount ${t.type}">${t.type==='income'?'+':'−'}${money(t.amount)}</td><td><button class="delete" data-delete="${t.id}" aria-label="Delete transaction">×</button></td></tr>`).join('');
+ $('empty').style.display=list.length?'none':'block';
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+$('transactionForm').addEventListener('submit',e=>{
+ e.preventDefault();const amount=Number($('amount').value);if(!Number.isFinite(amount)||amount<=0)return;
+ transactions.push({id:Date.now(),type:$('type').value,amount,category:$('category').value,date:$('date').value,description:$('description').value.trim()});
+ save();$('amount').value='';$('description').value='';render();
+});
+$('rows').addEventListener('click',e=>{const id=Number(e.target.dataset.delete);if(!id)return;if(confirm('Delete this transaction?')){transactions=transactions.filter(t=>t.id!==id);save();render();}});
+$('filterType').addEventListener('change',render);$('filterMonth').addEventListener('change',render);
+$('saveBudget').addEventListener('click',()=>{const value=Number($('budgetInput').value);if(value<0||!Number.isFinite(value))return;budget=value;save();render();});
+$('addTop').addEventListener('click',()=>{$('entryCard').scrollIntoView({behavior:'smooth',block:'start'});$('amount').focus({preventScroll:true});});
+$('exportBtn').addEventListener('click',()=>{
+ const csv=[['Type','Amount','Category','Date','Description'],...transactions.map(t=>[t.type,t.amount,t.category,t.date,t.description])].map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
+ const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='hisab-transactions.csv';a.click();URL.revokeObjectURL(url);
+});
+render();
+</script>
+</body>
+</html>
